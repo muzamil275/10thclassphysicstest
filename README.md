@@ -1,0 +1,2 @@
+# 10thclassphysicstest
+Make tests.
