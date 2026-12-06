@@ -13,6 +13,7 @@ from bidi.algorithm import get_display
 OUT = "Grade10_Mathematics_Test_50_Marks.pdf"
 pdfmetrics.registerFont(TTFont("DejaVu", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"))
 pdfmetrics.registerFont(TTFont("DejaVu-Bold", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"))
+pdfmetrics.registerFont(TTFont("Urdu", "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf"))
 
 def urdu(s):
     return get_display(arabic_reshaper.reshape(s))
@@ -22,9 +23,10 @@ title = ParagraphStyle("T", fontName="DejaVu-Bold", fontSize=14, leading=16, ali
 sub = ParagraphStyle("S", fontName="DejaVu-Bold", fontSize=12, leading=14, alignment=TA_CENTER, textColor=HexColor("#183153"), spaceAfter=4)
 sec = ParagraphStyle("Sec", fontName="DejaVu-Bold", fontSize=12, leading=14, textColor=HexColor("#183153"), spaceBefore=3, spaceAfter=2)
 body = ParagraphStyle("B", fontName="DejaVu", fontSize=11, leading=12.6, spaceAfter=1)
-ur = ParagraphStyle("U", fontName="DejaVu", fontSize=11, leading=12.5, alignment=2, spaceAfter=1)
+ur = ParagraphStyle("U", fontName="Urdu", fontSize=13, leading=16, alignment=2, rightIndent=3*mm, leftIndent=3*mm, spaceAfter=2)
 small = ParagraphStyle("Sm", fontName="DejaVu", fontSize=11, leading=12)
-story = [Paragraph("MATHEMATICS - CLASS 10", title),
+story = [Paragraph("THE NATION SCHOOL", title),
+         Paragraph("MATHEMATICS - CLASS 10", sub),
          Paragraph("TEST PAPER | CHAPTERS 1, 2 &amp; 7", sub)]
 meta = [
  [Paragraph("<b>Time:</b> 1 Hour 30 Minutes", small), Paragraph("<b>Maximum Marks:</b> 50", small)],
@@ -35,8 +37,20 @@ t.setStyle(TableStyle([("BOX",(0,0),(-1,-1),0.6,HexColor("#7890a8")),("INNERGRID
 story += [t, Spacer(1,3)]
 
 def bilingual(en, urdu_text, gap=1):
-    story.append(Paragraph(en, body))
-    story.append(Paragraph(urdu(urdu_text), ur))
+    # English and Urdu are placed in distinct rows, never mixed in one line.
+    pair = Table([[Paragraph(en, body)],
+                  [Paragraph(urdu(urdu_text), ur)]],
+                 colWidths=[178*mm])
+    pair.setStyle(TableStyle([
+        ("BACKGROUND", (0,1), (0,1), HexColor("#f1f5f9")),
+        ("BOX", (0,0), (-1,-1), 0.35, HexColor("#d7e0e8")),
+        ("LINEBELOW", (0,0), (-1,0), 0.25, HexColor("#d7e0e8")),
+        ("LEFTPADDING", (0,0), (-1,-1), 4),
+        ("RIGHTPADDING", (0,0), (-1,-1), 4),
+        ("TOPPADDING", (0,0), (-1,-1), 2),
+        ("BOTTOMPADDING", (0,0), (-1,-1), 2),
+    ]))
+    story.append(pair)
     if gap: story.append(Spacer(1,gap))
 
 story += [Paragraph("SECTION A - MCQs (6 × 1 = 6)",sec),
