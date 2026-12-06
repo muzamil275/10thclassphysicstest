@@ -1,6 +1,8 @@
 name: Generate Grade 10 Mathematics Test
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 permissions:
   contents: read
 jobs:
