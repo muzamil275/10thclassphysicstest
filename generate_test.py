@@ -9,6 +9,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.colors import HexColor
 import arabic_reshaper
 from bidi.algorithm import get_display
+import re
 
 OUT = "Grade10_Mathematics_Test_50_Marks.pdf"
 pdfmetrics.registerFont(TTFont("DejaVu", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"))
@@ -16,6 +17,10 @@ pdfmetrics.registerFont(TTFont("DejaVu-Bold", "/usr/share/fonts/truetype/dejavu/
 pdfmetrics.registerFont(TTFont("Urdu", "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf"))
 
 def urdu(s):
+    # Keep Urdu lines Urdu-only. Digits are converted to Urdu numerals;
+    # formulas, Latin words and operators remain in the separate English line.
+    s = s.translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹"))
+    s = re.sub(r"[A-Za-z]+|[=+\\-()/²°√½×|.,:;]", " ", s)
     return get_display(arabic_reshaper.reshape(s))
 
 styles = getSampleStyleSheet()
@@ -55,7 +60,8 @@ def bilingual(en, urdu_text, gap=1):
 
 story += [Paragraph("SECTION A - MCQs (6 × 1 = 6)",sec),
           Paragraph(urdu("حصہ الف - کثیر الانتخابی سوالات (6 × 1 = 6)"),ur),
-          Paragraph("Choose the correct option. / درست جواب منتخب کریں۔",small)]
+          Paragraph("Choose the correct option.",small),
+          Paragraph(urdu("درست جواب منتخب کریں۔"),ur)]
 mcqs = [
 ("The value of i² is: (A) 1 &nbsp; (B) −1 &nbsp; (C) i &nbsp; (D) 0","i² کی قیمت کیا ہے؟ (A) 1 (B) −1 (C) i (D) 0"),
 ("The real part of 5 − 3i is: (A) −3 &nbsp; (B) 3 &nbsp; (C) 5 &nbsp; (D) −5","5 − 3i کا حقیقی حصہ کیا ہے؟ (A) −3 (B) 3 (C) 5 (D) −5"),
