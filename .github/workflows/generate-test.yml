@@ -1,0 +1,29 @@
+name: Generate Grade 10 Mathematics Test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Urdu font and PDF dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-dejavu-core
+          python -m pip install --upgrade pip
+          pip install reportlab arabic-reshaper python-bidi
+      - name: Generate PDF
+        run: python generate_test.py
+      - name: Upload PDF artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Grade10-Mathematics-Test-50-Marks
+          path: Grade10_Mathematics_Test_50_Marks.pdf
+          if-no-files-found: error
