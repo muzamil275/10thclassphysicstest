@@ -20,7 +20,7 @@ def urdu(s):
     # Keep Urdu lines Urdu-only. Digits are converted to Urdu numerals;
     # formulas, Latin words and operators remain in the separate English line.
     s = s.translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹"))
-    s = re.sub(r"[A-Za-z]+|[=+\\-()/²°√½×|.,:;]", " ", s)
+    s = re.sub(r"[A-Za-z]+|[=+()/²°√½×|.,:;-]", " ", s)
     return get_display(arabic_reshaper.reshape(s))
 
 styles = getSampleStyleSheet()
